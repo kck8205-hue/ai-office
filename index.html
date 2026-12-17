@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 오피스</title>
+<style>
+  :root{
+    --bg:#faf6ee; --ink:#2f2b3a; --sub:#7b7686; --line:#ebe4d4; --card:#fff;
+    --muse:#7c5cd6; --seorin:#e0a21b; --koyu:#2aa58f;
+    --working:#2f9e6a; --focus:#e0564f; --waiting:#e0a21b; --resting:#5b8bd6;
+    --shadow:0 6px 20px rgba(80,60,20,.09);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  button{font-family:inherit;cursor:pointer}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line);z-index:20}
+  header h1{font-size:20px;margin:0;letter-spacing:-.3px}
+  header small{color:var(--sub);margin-left:12px;font-size:12px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:var(--ink);transition:.15s}
+  .btn:hover{background:#f6f1e6;transform:translateY(-1px)}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.ok{background:#2f9e6a;color:#fff;border-color:#2f9e6a}
+  .btn.no{color:#c0392b;border-color:#efc9c4}
+  main{max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  h2.sec{font-size:17px;margin:30px 0 12px;display:flex;align-items:center;gap:8px}
+
+  /* ===== scene ===== */
+  .scene{position:relative;container-type:inline-size;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:#f3e3c3}
+  .scene>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+  .prop{position:absolute;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 8px 6px rgba(90,60,20,.22));user-select:none}
+  .prop img{display:block;width:100%;height:auto}
+  .screen{position:absolute;left:28.5%;top:2.5%;width:43%;height:31%;overflow:hidden;border-radius:3px}
+  .screen svg{width:100%;height:100%;display:block}
+  .plate{position:absolute;left:50%;bottom:-4cqw;transform:translateX(-50%);font-size:max(11px,1.1cqw);font-weight:700;color:#fff;border-radius:20px;padding:2px 12px;white-space:nowrap;opacity:.95;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+  .zone{position:absolute;transform:translateX(-50%);z-index:3;font-size:max(11px,1.05cqw);font-weight:700;color:#fff;background:rgba(60,50,40,.45);border-radius:14px;padding:2px 10px;}
+
+  .char{position:absolute;transform:translate(-50%,-100%);transition:left 1s cubic-bezier(.4,.1,.2,1), top 1s cubic-bezier(.4,.1,.2,1);cursor:pointer;z-index:6;text-align:center}
+  .char img{display:block;height:var(--h,16cqw);max-height:none;width:auto;margin:0 auto;filter:drop-shadow(0 8px 5px rgba(60,40,10,.3));user-select:none;transition:transform .2s}
+  .char:hover img{transform:translateY(-6px) scale(1.04)}
+  .char.bob img{animation:bob 1.6s ease-in-out infinite}
+  .char.sit img{animation:breathe 3.2s ease-in-out infinite}
+  .char.rest img{animation:breathe 3.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-.7cqw)}}
+  @keyframes breathe{50%{transform:scale(1.015)}}
+  .bubble{position:absolute;left:50%;transform:translateX(-50%);width:max(120px,15.5cqw);background:#fff;border-radius:12px;padding:6px 10px;font-size:max(11px,1.05cqw);line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.14);pointer-events:none}
+  .bubble.up{bottom:100%;margin-bottom:.4cqw}
+  .bubble.down{top:100%;margin-top:.2cqw}
+  .bubble b{display:flex;align-items:center;gap:5px;font-size:max(10px,.95cqw);margin-bottom:1px}
+  .bubble b i{width:.7cqw;height:.7cqw;min-width:7px;min-height:7px;border-radius:50%;display:inline-block}
+  .bubble span{display:block;color:#4a4655}
+
+  /* ===== team strip ===== */
+  .team{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .tcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;border-top:4px solid var(--c)}
+  .tcard:hover{transform:translateY(-2px)}
+  .tcard .av{width:58px;height:58px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,#fff);overflow:hidden;flex:none}
+  .tcard .av img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transform:scale(1.5);transform-origin:50% 14%}
+  .tcard .nm{font-weight:800;font-size:15px}
+  .tcard .rl{font-size:12px;color:var(--sub);margin:1px 0 4px}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fff;border-radius:12px;padding:1px 9px}
+  .tcard .cnt{margin-left:auto;text-align:center;font-size:11px;color:var(--sub);flex:none}
+  .tcard .cnt b{display:block;font-size:20px;color:var(--ink)}
+
+  /* ===== board ===== */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:18px;padding:5px 14px;font-size:13px;transition:.15s}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .add{display:flex;flex-wrap:wrap;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px;box-shadow:var(--shadow)}
+  input,select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--muse) 40%,transparent);outline-offset:0}
+  .add input.t{flex:2;min-width:180px}.add input.d{flex:3;min-width:200px}
+  .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
+  .col{background:#f1ead9;border-radius:16px;padding:10px;min-height:140px}
+  .col h3{margin:2px 4px 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .col h3 .dot{width:10px;height:10px;border-radius:50%}
+  .col h3 span.n{margin-left:auto;background:#fff;border-radius:10px;padding:0 9px;font-size:12px;color:var(--sub);font-weight:700}
+  .task{background:#fff;border-radius:12px;padding:11px;margin-bottom:9px;border:1px solid var(--line);font-size:13px;box-shadow:0 2px 6px rgba(80,60,20,.05);border-left:4px solid var(--c)}
+  .task .tt{font-weight:700;margin-bottom:3px;line-height:1.35}
+  .task .dd{color:var(--sub);font-size:12px;margin-bottom:7px;line-height:1.4}
+  .task .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:7px}
+  .badge{font-size:11px;color:#fff;border-radius:10px;padding:1px 9px;font-weight:700}
+  .pri{font-size:11px;border-radius:10px;padding:0 8px;border:1px solid var(--line);color:var(--sub)}
+  .pri.high{color:#c0392b;border-color:#efc9c4;background:#fff5f4}
+  .task .acts{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+  .task .acts .btn{padding:2px 9px;font-size:12px}
+  .task select{font-size:12px;padding:3px 4px;border-radius:7px}
+  .review-note{font-size:11px;color:#8a6d00;background:#fff3c9;border-radius:8px;padding:4px 8px;margin-bottom:7px}
+  .empty{color:#a39d8e;font-size:12px;padding:8px 4px;text-align:center}
+
+  .log{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 16px;max-height:240px;overflow:auto;box-shadow:var(--shadow)}
+  .log div{font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .log div:last-child{border:none}
+  .log time{color:var(--sub);font-size:11px;margin-right:10px;display:inline-block;min-width:92px}
+
+  /* ===== modal ===== */
+  .overlay{position:fixed;inset:0;background:rgba(40,32,60,.5);display:none;align-items:center;justify-content:center;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:22px;width:min(540px,94vw);overflow:hidden;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .mhead{position:relative;padding:18px 22px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,#fff),color-mix(in srgb,var(--c) 8%,#fff));display:flex;gap:16px;align-items:flex-end}
+  .mhead img{height:140px;width:auto;margin-bottom:-4px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+  .mhead .info{padding-bottom:16px}
+  .mhead h3{margin:0;font-size:22px}
+  .mhead .role{color:#5d5868;font-size:13px;margin:2px 0 8px}
+  .mbody{padding:16px 22px 22px}
+  .mbody b.lb{font-size:13px;color:var(--sub)}
+  .st-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 16px}
+  .st-btn{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:600;transition:.15s}
+  .st-btn:hover{border-color:#cfc6b0}
+  .st-btn.on{color:#fff;border-color:transparent}
+  .field{display:flex;gap:6px;margin-top:8px}
+  .field input{flex:1}
+  .resp{background:#f7f3ea;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;margin-top:12px}
+  .resp ol{margin:6px 0 0 18px;padding:0}
+  .sim{font-size:11px;color:#8a6d00;background:#fff3c9;border-radius:6px;padding:3px 8px;margin-bottom:8px}
+  .close{position:absolute;right:14px;top:10px;border:none;background:rgba(255,255,255,.7);width:30px;height:30px;border-radius:50%;font-size:18px;color:var(--sub)}
+  @media(max-width:900px){.cols{grid-template-columns:repeat(2,1fr)}.team{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 style="display:inline">🏢 AI 오피스</h1><small>이 브라우저에 자동 저장돼요</small></div>
+  <button class="btn" id="reset">처음 상태로 초기화</button>
+</header>
+<main>
+  <div class="scene" id="scene">
+    <img class="bg" src="img/room.jpg" alt="" draggable="false">
+    <div id="props"></div>
+    <div id="chars"></div>
+  </div>
+  <div class="team" id="team"></div>
+
+  <h2 class="sec">📋 업무 보드</h2>
+  <div class="toolbar" id="filters"></div>
+  <form class="add" id="addForm">
+    <input class="t" id="nt" placeholder="퀘스트 제목" required maxlength="80">
+    <input class="d" id="nd" placeholder="설명 (선택)" maxlength="200">
+    <select id="na"></select>
+    <select id="np"><option value="normal">보통</option><option value="high">높음</option><option value="low">낮음</option></select>
+    <button class="btn primary" type="submit">+ 업무 추가</button>
+  </form>
+  <div class="cols" id="cols"></div>
+
+  <h2 class="sec">🗒 오피스 로그</h2>
+  <div class="log" id="log"></div>
+</main>
+
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+
+<script>
+const KEY='ai-office-v1';
+const STATUS={working:{label:'근무 중',color:'var(--working)'},focus:{label:'집중 중',color:'var(--focus)'},waiting:{label:'대기 중',color:'var(--waiting)'},resting:{label:'휴식 중',color:'var(--resting)'}};
+const COLS=[['todo','할 일'],['doing','진행 중'],['review','검토'],['done','완료']];
+const PRI={high:'높음',normal:'보통',low:'낮음'};
+const ASSIGN_COLOR={muse:'#7c5cd6',seorin:'#e0a21b',koyu:'#2aa58f',anyone:'#7b7686'};
+const COL_COLOR={todo:'#9a94a8',doing:'#5b8bd6',review:'#e0a21b',done:'#2f9e6a'};
+const ASSIGN_NAME={muse:'뮤즈',seorin:'서린',koyu:'코유',anyone:'아무나'};
+
+function seed(){
+  const now=new Date().toISOString();
+  return {
+    employees:[
+      {id:'muse',name:'뮤즈',role:'총괄 · 게임 기획과 디렉팅',status:'working',focus:'미니게임 기획안 정리',color:'#7c5cd6'},
+      {id:'seorin',name:'서린',role:'영상 제작 · 편집과 썸네일',status:'focus',focus:'숏폼 영상 컷 편집 중',color:'#e0a21b'},
+      {id:'koyu',name:'코유',role:'게임 개발 · 프로토타입',status:'working',focus:'캐릭터 이동 프로토타입',color:'#2aa58f'}
+    ],
+    tasks:[
+      {id:1,title:"미니게임 '오피스 대소동' 기획안 확정",detail:'핵심 규칙과 목표 한 장으로 정리',assigneeId:'muse',boardColumn:'doing',priority:'high',updatedAt:now},
+      {id:2,title:'캐릭터 이동·점프 프로토타입 제작',detail:'방향키 이동과 점프 동작',assigneeId:'koyu',boardColumn:'doing',priority:'high',updatedAt:now},
+      {id:3,title:'게임 개발 과정 숏폼 영상 1편 편집',detail:'30초 내외, 자막 포함',assigneeId:'seorin',boardColumn:'review',priority:'normal',updatedAt:now},
+      {id:4,title:'다음 영상 소재 후보 10개',detail:'',assigneeId:'anyone',boardColumn:'todo',priority:'normal',updatedAt:now},
+      {id:5,title:'보스 패턴 아이디어',detail:'패턴 3가지 이상',assigneeId:'muse',boardColumn:'todo',priority:'low',updatedAt:now},
+      {id:6,title:'출시 일정표',detail:'',assigneeId:'anyone',boardColumn:'todo',priority:'normal',updatedAt:now},
+      {id:7,title:'픽셀 캐릭터 스프라이트 시안',detail:'',assigneeId:'koyu',boardColumn:'todo',priority:'normal',updatedAt:now}
+    ],
+    activity:[{id:1,employeeId:null,text:'AI 오피스를 열었습니다.',createdAt:now}],
+    nextTaskId:8,nextLogId:2
+  };
+}
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.employees)return s}catch(e){}return seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const emp=id=>S.employees.find(e=>e.id===id);
+function log(employeeId,text){S.activity.unshift({id:S.nextLogId++,employeeId:employeeId||null,text,createdAt:new Date().toISOString()});S.activity=S.activity.slice(0,80)}
+function hhmm(iso){const d=new Date(iso);return d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}
+
+/* ===== actions (명세의 액션 인터페이스) ===== */
+function setEmployeeStatus(id,status,focus){
+  const e=emp(id);e.status=status;if(focus!==undefined&&focus!=='')e.focus=focus;
+  log(id,`${e.name}: 상태를 "${STATUS[status].label}"(으)로 바꿨습니다.`);save();render()
+}
+function addTask(title,detail,assigneeId,priority){
+  const t={id:S.nextTaskId++,title,detail,assigneeId,boardColumn:'todo',priority,updatedAt:new Date().toISOString()};
+  S.tasks.push(t);log(assigneeId==='anyone'?null:assigneeId,`업무 추가: "${title}" (담당 ${ASSIGN_NAME[assigneeId]})`);save();render()
+}
+function moveTask(id,col){
+  const t=S.tasks.find(x=>x.id===id);const from=t.boardColumn;t.boardColumn=col;t.updatedAt=new Date().toISOString();
+  log(t.assigneeId==='anyone'?null:t.assigneeId,`"${t.title}" ${colName(from)} → ${colName(col)}`);save();render()
+}
+function setTaskAssignee(id,a){
+  const t=S.tasks.find(x=>x.id===id);t.assigneeId=a;t.updatedAt=new Date().toISOString();
+  log(a==='anyone'?null:a,`"${t.title}" 담당: ${ASSIGN_NAME[a]}`);save();render()
+}
+function deleteTask(id){
+  const t=S.tasks.find(x=>x.id===id);if(!confirm(`"${t.title}" 업무를 삭제할까요?`))return;
+  S.tasks=S.tasks.filter(x=>x.id!==id);log(null,`업무 삭제: "${t.title}"`);save();render()
+}
+function assignInstruction(id,text){
+  const e=emp(id);
+  const steps=['요청 범위와 필요한 자료 확인','초안 작성','검토 칸에 올려 승인 요청'];
+  const t={id:S.nextTaskId++,title:text.slice(0,60),detail:`${e.name}에게 내린 지시`,assigneeId:id,boardColumn:'doing',priority:'normal',updatedAt:new Date().toISOString()};
+  S.tasks.push(t);e.status='working';e.focus=text.slice(0,24);
+  log(id,`${e.name}에게 지시: "${text}" (진행 중 등록)`);save();render();
+  return {response:`알겠습니다. "${text}" 진행할게요.`,steps}
+}
+function colName(c){return COLS.find(x=>x[0]===c)[1]}
+
+/* ===== scene ===== */
+function charImg(id){return `<img src="img/${id}.png" alt="${id}" draggable="false">`}
+const MON={
+  muse:'<svg viewBox="0 0 70 48" preserveAspectRatio="none"><rect width="70" height="48" fill="#1d1838"/><rect x="8" y="27" width="9" height="15" rx="2" fill="#9b83f0"/><rect x="23" y="17" width="9" height="25" rx="2" fill="#b9a6ff"/><rect x="38" y="22" width="9" height="20" rx="2" fill="#9b83f0"/><rect x="53" y="12" width="9" height="30" rx="2" fill="#d4c8ff"/><polyline points="8,20 26,11 42,16 62,5" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
+  seorin:'<svg viewBox="0 0 70 48" preserveAspectRatio="none"><rect width="70" height="48" fill="#241c10"/><rect x="5" y="5" width="60" height="22" rx="2" fill="#3b2f1c"/><rect x="9" y="9" width="22" height="14" rx="2" fill="#f2b632"/><rect x="34" y="9" width="14" height="14" rx="2" fill="#d9930d"/><rect x="5" y="33" width="60" height="5" rx="2" fill="#5a4a30"/><rect x="26" y="30" width="3" height="11" fill="#fff"/></svg>',
+  koyu:'<svg viewBox="0 0 70 48" preserveAspectRatio="none"><rect width="70" height="48" fill="#0e2824"/><rect x="0" y="38" width="70" height="10" fill="#2f7a46"/><rect x="14" y="25" width="10" height="13" rx="2" fill="#5fd0b8"/><rect x="40" y="29" width="9" height="9" rx="2" fill="#f2c94c"/><circle cx="58" cy="10" r="4" fill="#fff6c9"/></svg>'
+};
+const DESK_X={muse:40,seorin:62,koyu:84};
+const CH={muse:10.5,seorin:11,koyu:10.7};
+const DESK_TOP=38;          // 책상 상단 위치(%)
+const WORK_Y=80;            // 책상 앞에 서는 발 위치(%)
+const COFFEE_X=9, SOFA_X=19;
+
+function renderProps(){
+  const desks=S.employees.map(e=>`<div class="prop" style="left:${DESK_X[e.id]}%;top:${DESK_TOP}%;width:17cqw">
+      <img src="img/desk.png" alt="" draggable="false"><div class="screen">${MON[e.id]}</div>
+      </div>`).join('');
+  const chairs=S.employees.map(e=>`<div class="prop" style="left:${DESK_X[e.id]}%;top:41%;width:6.5cqw;z-index:1"><img src="img/chair.png" alt="" draggable="false"></div>`).join('');
+  document.getElementById('props').innerHTML=desks+
+    `<div class="prop" style="left:${COFFEE_X}%;top:38%;width:11.5cqw"><img src="img/coffee.png" alt="" draggable="false"></div>
+     <div class="prop" style="left:${SOFA_X}%;top:70%;width:26cqw"><img src="img/sofa.png" alt="" draggable="false"></div>
+     <div class="zone" style="left:${COFFEE_X}%;top:35%">☕ 커피 코너</div>
+     <div class="zone" style="left:${SOFA_X}%;top:96%">🛋 휴식 소파</div>`;
+}
+function spotFor(e,i){
+  if(e.status==='working'||e.status==='focus') return {x:DESK_X[e.id],y:WORK_Y,bubble:'up'};
+  if(e.status==='waiting') return {x:6+i*6.5,y:66,bubble:'up'};
+  return {x:12+i*7.5,y:86,bubble:'up'};
+}
+function renderChars(){
+  document.getElementById('chars').innerHTML=S.employees.map((e,i)=>{
+    const p=spotFor(e,i);const st=STATUS[e.status];
+    const cls=(e.status==='working'||e.status==='focus')?'sit':(e.status==='resting'?'rest':'');
+    return `<div class="char ${cls}" data-id="${e.id}" style="left:${p.x}%;top:${p.y}%;--h:${CH[e.id]}cqw" title="${esc(e.name)} - 클릭해서 열기">
+      <div class="bubble ${p.bubble}"><b style="color:${st.color}"><i style="background:${st.color}"></i>${esc(e.name)} · ${st.label}</b><span>${esc(e.focus)}</span></div>
+      ${charImg(e.id)}</div>`}).join('');
+  document.querySelectorAll('.char').forEach(el=>el.onclick=()=>openModal(el.dataset.id));
+}
+function renderTeam(){
+  document.getElementById('team').innerHTML=S.employees.map(e=>{
+    const st=STATUS[e.status];const n=S.tasks.filter(t=>t.assigneeId===e.id&&t.boardColumn!=='done').length;
+    return `<div class="tcard" data-id="${e.id}" style="--c:${e.color}">
+      <div class="av">${charImg(e.id)}</div>
+      <div><div class="nm">${esc(e.name)}</div><div class="rl">${esc(e.role)}</div>
+        <span class="pill" style="background:${st.color}">${st.label}</span></div>
+      <div class="cnt"><b>${n}</b>진행할 일</div></div>`}).join('');
+  document.querySelectorAll('.tcard').forEach(el=>el.onclick=()=>openModal(el.dataset.id));
+}
+
+/* ===== board ===== */
+let filter='all';
+function renderFilters(){
+  const opts=[['all','전체'],['muse','뮤즈'],['seorin','서린'],['koyu','코유'],['anyone','아무나']];
+  document.getElementById('filters').innerHTML=opts.map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+}
+function assignOptions(sel){return ['muse','seorin','koyu','anyone'].map(a=>`<option value="${a}" ${sel===a?'selected':''}>${ASSIGN_NAME[a]}${a==='anyone'?' (누구나 가능)':''}</option>`).join('')}
+function renderBoard(){
+  document.getElementById('cols').innerHTML=COLS.map(([k,label])=>{
+    const list=S.tasks.filter(t=>t.boardColumn===k&&(filter==='all'||t.assigneeId===filter));
+    return `<div class="col"><h3><i class="dot" style="background:${COL_COLOR[k]}"></i>${label}<span class="n">${list.length}</span></h3>`+
+      (list.map(t=>taskCard(t)).join('')||'<div class="empty">비어 있음</div>')+'</div>'}).join('');
+  document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.id,a=b.dataset.act;
+    if(a==='prev'||a==='next'){const t=S.tasks.find(x=>x.id===id);const i=COLS.findIndex(c=>c[0]===t.boardColumn);moveTask(id,COLS[i+(a==='next'?1:-1)][0])}
+    else if(a==='del')deleteTask(id);
+    else if(a==='approve'){const t=S.tasks.find(x=>x.id===id);moveTask(id,'done');log(null,`승인: "${t.title}"`);save();render()}
+    else if(a==='reject'){const r=prompt('반려 사유를 적어 주세요');if(r===null)return;const t=S.tasks.find(x=>x.id===id);moveTask(id,'doing');log(null,`반려: "${t.title}" — ${r||'사유 없음'}`);save();render()}
+  });
+  document.querySelectorAll('[data-asg]').forEach(s=>s.onchange=()=>setTaskAssignee(+s.dataset.asg,s.value));
+}
+function taskCard(t){
+  const i=COLS.findIndex(c=>c[0]===t.boardColumn);
+  const review=t.boardColumn==='review';
+  return `<div class="task" style="--c:${ASSIGN_COLOR[t.assigneeId]}"><div class="tt">${esc(t.title)}</div>${t.detail?`<div class="dd">${esc(t.detail)}</div>`:''}
+    <div class="meta"><span class="badge" style="background:${ASSIGN_COLOR[t.assigneeId]}">${ASSIGN_NAME[t.assigneeId]}</span><span class="pri ${t.priority}">${PRI[t.priority]}</span></div>
+    ${review?'<div class="review-note">승인 대기 — 결과를 확인하고 승인 또는 반려하세요</div>':''}
+    <div class="acts">
+      ${i>0?`<button class="btn" data-act="prev" data-id="${t.id}">←</button>`:''}
+      ${i<3?`<button class="btn" data-act="next" data-id="${t.id}">→</button>`:''}
+      ${review?`<button class="btn ok" data-act="approve" data-id="${t.id}">승인</button><button class="btn no" data-act="reject" data-id="${t.id}">반려</button>`:''}
+      <select data-asg="${t.id}" title="담당자 변경">${assignOptions(t.assigneeId)}</select>
+      <button class="btn no" data-act="del" data-id="${t.id}">삭제</button>
+    </div></div>`;
+}
+function renderLog(){
+  document.getElementById('log').innerHTML=S.activity.map(a=>`<div><time>${hhmm(a.createdAt)}</time>${esc(a.text)}</div>`).join('');
+}
+
+/* ===== modal ===== */
+let openId=null;
+function openModal(id,resp){
+  openId=id;const e=emp(id);
+  const m=document.getElementById('modal');
+  m.style.setProperty('--c',e.color);
+  const st0=STATUS[e.status];
+  m.innerHTML=`<div class="mhead"><button class="close" id="mc">×</button>${charImg(id)}
+      <div class="info"><h3>${esc(e.name)}</h3><div class="role">${esc(e.role)}</div>
+      <span class="pill" style="background:${st0.color}">${st0.label}</span>
+      <div style="font-size:13px;margin-top:8px;color:#4a4655">지금: ${esc(e.focus)}</div></div></div>
+    <div class="mbody">
+    <b class="lb">상태 바꾸기</b>
+    <div class="st-row">${Object.entries(STATUS).map(([k,v])=>`<button class="st-btn ${e.status===k?'on':''}" style="${e.status===k?'background:'+v.color:''}" data-s="${k}">${v.label}</button>`).join('')}</div>
+    <b class="lb">업무 지시</b>
+    <div class="field"><input id="ins" placeholder="예: 다음 영상 소재 3개 정리해 줘" maxlength="120"><button class="btn primary" id="go">지시하기</button></div>
+    <div id="respBox"></div></div>`;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('mc').onclick=closeModal;
+  m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{setEmployeeStatus(id,b.dataset.s);openModal(id)});
+  const go=()=>{const v=document.getElementById('ins').value.trim();if(!v)return;const r=assignInstruction(id,v);openModal(id,r)};
+  document.getElementById('go').onclick=go;
+  document.getElementById('ins').onkeydown=ev=>{if(ev.key==='Enter')go()};
+  if(resp)document.getElementById('respBox').innerHTML=`<div class="resp"><div class="sim">※ 시제품 응답(시뮬레이션): 실제 AI가 작업을 실행한 것은 아니며, 업무 보드에만 등록됩니다.</div>${esc(resp.response)}<ol>${resp.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;
+}
+function closeModal(){document.getElementById('overlay').classList.remove('show');openId=null}
+document.getElementById('overlay').onclick=ev=>{if(ev.target.id==='overlay')closeModal()};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeModal()});
+
+/* ===== wire up ===== */
+document.getElementById('na').innerHTML=assignOptions('anyone');
+document.getElementById('addForm').onsubmit=ev=>{
+  ev.preventDefault();
+  const t=document.getElementById('nt').value.trim();if(!t)return;
+  addTask(t,document.getElementById('nd').value.trim(),document.getElementById('na').value,document.getElementById('np').value);
+  document.getElementById('nt').value='';document.getElementById('nd').value='';
+};
+document.getElementById('reset').onclick=()=>{if(confirm('모든 데이터를 처음 상태로 되돌릴까요?')){S=seed();save();render()}};
+function render(){renderProps();renderChars();renderTeam();renderFilters();renderBoard();renderLog()}
+render();
+</script>
+</body>
+</html>
