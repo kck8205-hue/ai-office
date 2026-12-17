@@ -124,7 +124,7 @@
 </header>
 <main>
   <div class="scene" id="scene">
-    <img class="bg" src="img/room.jpg" alt="" draggable="false">
+    <img class="bg" src="./room.jpg" alt="" draggable="false">
     <div id="props"></div>
     <div id="chars"></div>
   </div>
@@ -217,7 +217,7 @@ function assignInstruction(id,text){
 function colName(c){return COLS.find(x=>x[0]===c)[1]}
 
 /* ===== scene ===== */
-function charImg(id){return `<img src="img/${id}.png" alt="${id}" draggable="false">`}
+function charImg(id){return `<img src="./${id}.png" alt="${id}" draggable="false">`}
 const MON={
   muse:'<svg viewBox="0 0 70 48" preserveAspectRatio="none"><rect width="70" height="48" fill="#1d1838"/><rect x="8" y="27" width="9" height="15" rx="2" fill="#9b83f0"/><rect x="23" y="17" width="9" height="25" rx="2" fill="#b9a6ff"/><rect x="38" y="22" width="9" height="20" rx="2" fill="#9b83f0"/><rect x="53" y="12" width="9" height="30" rx="2" fill="#d4c8ff"/><polyline points="8,20 26,11 42,16 62,5" stroke="#fff" stroke-width="1.5" fill="none"/></svg>',
   seorin:'<svg viewBox="0 0 70 48" preserveAspectRatio="none"><rect width="70" height="48" fill="#241c10"/><rect x="5" y="5" width="60" height="22" rx="2" fill="#3b2f1c"/><rect x="9" y="9" width="22" height="14" rx="2" fill="#f2b632"/><rect x="34" y="9" width="14" height="14" rx="2" fill="#d9930d"/><rect x="5" y="33" width="60" height="5" rx="2" fill="#5a4a30"/><rect x="26" y="30" width="3" height="11" fill="#fff"/></svg>',
@@ -231,12 +231,12 @@ const COFFEE_X=9, SOFA_X=19;
 
 function renderProps(){
   const desks=S.employees.map(e=>`<div class="prop" style="left:${DESK_X[e.id]}%;top:${DESK_TOP}%;width:17cqw">
-      <img src="img/desk.png" alt="" draggable="false"><div class="screen">${MON[e.id]}</div>
+      <img src="./desk.png" alt="" draggable="false"><div class="screen">${MON[e.id]}</div>
       </div>`).join('');
-  const chairs=S.employees.map(e=>`<div class="prop" style="left:${DESK_X[e.id]}%;top:41%;width:6.5cqw;z-index:1"><img src="img/chair.png" alt="" draggable="false"></div>`).join('');
+  const chairs=S.employees.map(e=>`<div class="prop" style="left:${DESK_X[e.id]}%;top:41%;width:6.5cqw;z-index:1"><img src="./chair.png" alt="" draggable="false"></div>`).join('');
   document.getElementById('props').innerHTML=desks+
-    `<div class="prop" style="left:${COFFEE_X}%;top:38%;width:11.5cqw"><img src="img/coffee.png" alt="" draggable="false"></div>
-     <div class="prop" style="left:${SOFA_X}%;top:70%;width:26cqw"><img src="img/sofa.png" alt="" draggable="false"></div>
+    `<div class="prop" style="left:${COFFEE_X}%;top:38%;width:11.5cqw"><img src="./coffee.png" alt="" draggable="false"></div>
+     <div class="prop" style="left:${SOFA_X}%;top:70%;width:26cqw"><img src="./sofa.png" alt="" draggable="false"></div>
      <div class="zone" style="left:${COFFEE_X}%;top:35%">☕ 커피 코너</div>
      <div class="zone" style="left:${SOFA_X}%;top:96%">🛋 휴식 소파</div>`;
 }
